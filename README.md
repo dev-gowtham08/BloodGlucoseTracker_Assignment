@@ -1,6 +1,6 @@
 # Sweety
 
-A blood glucose tracker built with React, Express, and PostgreSQL. Development is progressing in phases; readings, reports, and seed data will be added in later phases.
+A blood glucose tracker built with React, Express, and PostgreSQL. Development is progressing in phases; reports and seed data will be added in later phases.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ If your PostgreSQL account needs an explicit host or user, pass the appropriate 
 
 Start the server with `npm run dev:server` and, in another terminal, start the client with `npm run dev:client`. Open the URL printed by Vite. The API health check is available at `http://localhost:3000/health` by default.
 
-Run `npm run build` to build the client and `npm test -w server` to run the API tests. The tests use an in-memory database substitute and do not alter your PostgreSQL data.
+Run `npm run build` to build the client and `npm test -w server` to run the API tests. Authentication tests use an in-memory database substitute. To run the reading integration test, set `TEST_DATABASE_URL` to a database with the Sweety schema and run `npm test -w server`; the test rolls back its changes.
 
 ## Authentication API
 
@@ -39,3 +39,9 @@ Run `npm run build` to build the client and `npm test -w server` to run the API 
 - Email addresses are unique regardless of letter case.
 - Reading slots are stored as `morning`, `after_breakfast`, `after_lunch`, and `after_dinner`. Their display labels will be added in the UI.
 - The database enforces one reading per user, date, and slot, which also limits a day to four readings. Future-date validation will be implemented in the API.
+
+## Readings API
+
+All reading endpoints require `Authorization: Bearer <token>`. `GET /readings` lists the current user's readings. `POST /readings` creates one; `PUT /readings/:id` replaces its date, slot, and value; and `DELETE /readings/:id` removes it. Create and update accept JSON such as `{"date":"2020-02-29","slot":"morning","value":100}`. Only readings belonging to the authenticated user can be accessed.
+
+Dates use `YYYY-MM-DD`. Future dates are checked against the API server's local calendar date; configure the server timezone to match the intended users.
