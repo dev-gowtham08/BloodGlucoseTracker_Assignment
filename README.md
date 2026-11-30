@@ -1,4 +1,4 @@
-# Sweety
+# Daily Glucose
 
 A blood glucose tracker built with React, Express, and PostgreSQL. Development is progressing in phases; reports and seed data will be added in later phases.
 
@@ -26,7 +26,7 @@ If your PostgreSQL account needs an explicit host or user, pass the appropriate 
 
 Start the server with `npm run dev:server` and, in another terminal, start the client with `npm run dev:client`. Open the URL printed by Vite. The API health check is available at `http://localhost:3000/health` by default. The Vite development server forwards API requests to port 3000. If the API uses another port, start the client with `API_PROXY_TARGET=http://localhost:YOUR_PORT npm run dev:client`. For a production deployment, route `/auth` and `/readings` to the API on the same origin.
 
-Run `npm run build` to build the client and `npm test -w server` to run the API tests. Authentication tests use an in-memory database substitute. To run the reading integration test, set `TEST_DATABASE_URL` to a database with the Sweety schema and run `npm test -w server`; the test rolls back its changes.
+Run `npm run build` to build the client and `npm test -w server` to run the API tests. Authentication tests use an in-memory database substitute. To run the reading integration test, set `TEST_DATABASE_URL` to a database with the Daily Glucose schema and run `npm test -w server`; the test rolls back its changes.
 
 The login token is kept in session storage for the current browser tab and is removed on logout or when the server reports that it has expired.
 

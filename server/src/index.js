@@ -35,6 +35,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   app.locals.jwtSecret = process.env.JWT_SECRET;
   const port = process.env.PORT || 3000;
   app.listen(port, () => {
-    console.log(`Sweety API is listening on port ${port}`);
+    console.log(`Daily Glucose API is listening on port ${port}`);
   });
 }

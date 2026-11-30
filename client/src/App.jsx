@@ -81,7 +81,7 @@ export default function App() {
 
   return (
     <div className="page">
-      <header className="header"><div className="brand"><span className="brand-mark" aria-hidden="true">✳</span> sweety<span className="brand-dot">.</span></div><span className="header-label">YOUR GLUCOSE COMPANION</span></header>
+      <header className="header"><div className="brand"><span className="brand-mark" aria-hidden="true">✳</span> Daily Glucose<span className="brand-dot">.</span></div><span className="header-label">YOUR GLUCOSE COMPANION</span></header>
       {user ? <Dashboard user={user} token={token} onLogout={logout} onSessionExpired={sessionExpired} /> : <main className="layout">
         <Intro />
         <section className="form-panel" aria-label="Account">
@@ -90,7 +90,7 @@ export default function App() {
           )}
         </section>
       </main>}
-      <footer>Built for the little steps that matter. <span>© Sweety</span></footer>
+      <footer>Built for the little steps that matter. <span>© Daily Glucose</span></footer>
     </div>
   );
 }
