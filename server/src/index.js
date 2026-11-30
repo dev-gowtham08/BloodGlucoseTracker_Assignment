@@ -4,6 +4,7 @@ import pg from 'pg';
 import { pathToFileURL } from 'node:url';
 import authCltr from './controllers/authController.js';
 import readingCltr from './controllers/readingController.js';
+import reportCltr from './controllers/reportController.js';
 import { authenticate } from './middleware/auth.js';
 
 export const app = express();
@@ -18,6 +19,7 @@ app.get('/readings', authenticate, readingCltr.list);
 app.post('/readings', authenticate, readingCltr.create);
 app.put('/readings/:id', authenticate, readingCltr.update);
 app.delete('/readings/:id', authenticate, readingCltr.remove);
+app.get('/reports', authenticate, reportCltr.get);
 
 app.use((err, _req, res, _next) => {
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) return res.status(400).json({ error: 'Invalid JSON.' });

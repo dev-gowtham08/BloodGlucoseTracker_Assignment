@@ -5,6 +5,7 @@ export default defineConfig({
     proxy: {
       '/auth': process.env.API_PROXY_TARGET || 'http://localhost:3000',
       '/readings': process.env.API_PROXY_TARGET || 'http://localhost:3000',
+      '/reports': process.env.API_PROXY_TARGET || 'http://localhost:3000',
     },
   },
 });
