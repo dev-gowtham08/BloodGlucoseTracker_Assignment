@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import Intro from './components/Intro';
 import AuthForm from './components/AuthForm';
-import Welcome from './components/Welcome';
+import Dashboard from './components/Dashboard';
 
 const TOKEN_KEY = 'sweety_token';
 
@@ -10,6 +10,7 @@ export default function App() {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY));
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(Boolean(sessionStorage.getItem(TOKEN_KEY)));
   const [error, setError] = useState('');
@@ -51,6 +52,7 @@ export default function App() {
         setNotice('Account created. Please log in.');
       } else {
         sessionStorage.setItem(TOKEN_KEY, data.token);
+        setToken(data.token);
         setUser(data.user);
         setForm({ name: '', email: '', password: '' });
       }
@@ -63,25 +65,31 @@ export default function App() {
 
   function logout() {
     sessionStorage.removeItem(TOKEN_KEY);
+    setToken(null);
     setUser(null);
     setMode('login');
     setNotice('You have logged out.');
     setError('');
   }
 
+  const sessionExpired = useCallback(() => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    setToken(null);
+    setUser(null);
+    setError('Your session has expired. Please log in again.');
+  }, []);
+
   return (
     <div className="page">
       <header className="header"><div className="brand"><span className="brand-mark" aria-hidden="true">✳</span> sweety<span className="brand-dot">.</span></div><span className="header-label">YOUR GLUCOSE COMPANION</span></header>
-      <main className="layout">
+      {user ? <Dashboard user={user} token={token} onLogout={logout} onSessionExpired={sessionExpired} /> : <main className="layout">
         <Intro />
         <section className="form-panel" aria-label="Account">
-          {checking ? <p role="status">Checking your session…</p> : user ? (
-            <Welcome user={user} onLogout={logout} />
-          ) : (
+          {checking ? <p role="status">Checking your session…</p> : (
             <AuthForm mode={mode} form={form} setForm={setForm} changeMode={changeMode} submit={submit} loading={loading} error={error} notice={notice} />
           )}
         </section>
-      </main>
+      </main>}
       <footer>Built for the little steps that matter. <span>© Sweety</span></footer>
     </div>
   );
