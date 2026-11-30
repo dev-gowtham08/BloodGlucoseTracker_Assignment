@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import pg from 'pg';
 import { pathToFileURL } from 'node:url';
 import authCltr from './controllers/authController.js';
@@ -6,6 +7,7 @@ import readingCltr from './controllers/readingController.js';
 import { authenticate } from './middleware/auth.js';
 
 export const app = express();
+app.use(cors())
 
 app.use(express.json());
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
