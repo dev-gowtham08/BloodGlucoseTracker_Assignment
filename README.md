@@ -1,6 +1,6 @@
 # Sweety
 
-A blood glucose tracker built with React, Express, and PostgreSQL. Development is progressing in phases; authentication, readings, reports, seed data, and tests will be added in later phases.
+A blood glucose tracker built with React, Express, and PostgreSQL. Development is progressing in phases; readings, reports, and seed data will be added in later phases.
 
 ## Requirements
 
@@ -9,7 +9,7 @@ A blood glucose tracker built with React, Express, and PostgreSQL. Development i
 
 ## Install and configure
 
-Run `npm install` from the project root. Copy `.env.example` to `server/.env` and adjust `DATABASE_URL` to match your local PostgreSQL credentials. Never commit the `.env` file.
+Run `npm install` from the project root. Copy `.env.example` to `server/.env` and adjust `DATABASE_URL` to match your local PostgreSQL credentials. Set `JWT_SECRET` to a long, random secret (for example, generate one with `openssl rand -hex 32`). Never commit the `.env` file.
 
 ## Database setup
 
@@ -20,13 +20,19 @@ createdb sweety
 psql -d sweety -v ON_ERROR_STOP=1 -f server/db/schema.sql
 ```
 
-If your PostgreSQL account needs an explicit host or user, pass the appropriate `-h` and `-U` options to both commands. Alternatively, create the database using your usual PostgreSQL administration tool, then run the schema against it. The schema is intended for a new, empty database and should be applied once. The server does not connect to the database yet; that will be added with the API.
+If your PostgreSQL account needs an explicit host or user, pass the appropriate `-h` and `-U` options to both commands. Alternatively, create the database using your usual PostgreSQL administration tool, then run the schema against it. The schema is intended for a new, empty database and should be applied once. The API connects using `DATABASE_URL`.
 
 ## Run
 
 Start the server with `npm run dev:server` and, in another terminal, start the client with `npm run dev:client`. Open the URL printed by Vite. The API health check is available at `http://localhost:3000/health` by default.
 
-Run `npm run build` to build the client. Automated tests will be added in later phases.
+Run `npm run build` to build the client and `npm test -w server` to run the API tests. The tests use an in-memory database substitute and do not alter your PostgreSQL data.
+
+## Authentication API
+
+- `POST /auth/register`: JSON body with `name`, `email`, and `password` (at least 8 characters and at most 72 UTF-8 bytes).
+- `POST /auth/login`: JSON body with `email` and `password`; returns a token valid for one hour.
+- `GET /auth/me`: send the token in the `Authorization: Bearer <token>` header to retrieve the current user.
 
 ## Notes
 
