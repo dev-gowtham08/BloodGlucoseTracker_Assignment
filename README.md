@@ -2,6 +2,11 @@
 
 A blood glucose tracker built with React, Express, and PostgreSQL. Users can record readings and view daily, month-to-date, and previous-month reports.
 
+## Screenshots
+
+- [Login screen](screenshots/login.png)
+- [Demo dashboard and reports](screenshots/dashboard.png)
+
 ## Requirements
 
 - Node.js 24.15 or later in the 24.x series, and npm
