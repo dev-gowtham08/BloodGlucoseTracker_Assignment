@@ -7,7 +7,7 @@ export const slots = {
   after_dinner: 'After dinner',
 };
 
-export default function ReadingForm({ date, editing, busy, onSave, onCancel }) {
+export default function ReadingForm({ date, editing, busy, disabled, onSave, onCancel }) {
   const [slot, setSlot] = useState('morning');
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
@@ -49,7 +49,7 @@ export default function ReadingForm({ date, editing, busy, onSave, onCancel }) {
         <label htmlFor="reading-value">Glucose value <span className="unit-label">mg/dl</span></label>
         <input id="reading-value" type="number" inputMode="numeric" min="40" max="600" step="1" placeholder="e.g. 110" value={value} onChange={event => setValue(event.target.value)} />
         <p className="field-hint">Enter a whole number between 40 and 600.</p>
-        <button className="primary" type="submit" disabled={busy}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Add reading'}</button>
+        <button className="primary" type="submit" disabled={busy || disabled}>{busy ? 'Saving…' : editing ? 'Save changes' : 'Add reading'}</button>
         {editing && <button className="cancel-button" type="button" onClick={onCancel} disabled={busy}>Cancel editing</button>}
       </form>
     </section>

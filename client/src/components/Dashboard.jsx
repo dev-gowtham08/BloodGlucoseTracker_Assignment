@@ -14,6 +14,8 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
   const [readings, setReadings] = useState([]);
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [readingsError, setReadingsError] = useState('');
+  const [readingsVersion, setReadingsVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -25,16 +27,18 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setReadingsError('');
     api('/readings', { headers: { Authorization: `Bearer ${token}` } })
       .then(data => { if (active) setReadings(data.readings); })
       .catch(err => {
         if (!active) return;
         if (err.status === 401) onSessionExpired();
-        else setError(err.message);
+        else setReadingsError(err.message);
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [token, onSessionExpired]);
+  }, [token, onSessionExpired, readingsVersion]);
 
   useEffect(() => {
     let active = true;
@@ -92,7 +96,7 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
       <div className="date-bar"><div><strong>Your readings</strong><span>Choose a day to view or add readings.</span></div><label htmlFor="selected-date">Selected date<input id="selected-date" type="date" value={date} max={localToday()} onChange={event => { if (event.target.value) { setDate(event.target.value); setEditing(null); setNotice(''); } }} /></label></div>
       {error && <p className="message error" role="alert">{error}</p>}
       {notice && <p className="message success" role="status">{notice}</p>}
-      <div className="dashboard-grid"><ReadingForm date={date} editing={editing} busy={busy || loading} onSave={save} onCancel={() => setEditing(null)} /><ReadingList readings={dailyReadings} loading={loading} busy={busy} onEdit={reading => { setEditing(reading); setNotice(''); }} onDelete={remove} /></div>
+      <div className="dashboard-grid"><ReadingForm date={date} editing={editing} busy={busy} disabled={loading || Boolean(readingsError)} onSave={save} onCancel={() => setEditing(null)} /><ReadingList readings={dailyReadings} loading={loading} error={readingsError} onRetry={() => setReadingsVersion(current => current + 1)} busy={busy} onEdit={reading => { setEditing(reading); setNotice(''); }} onDelete={remove} /></div>
       <Reports reports={reports} loading={reportLoading} error={reportError} onRetry={() => setReportVersion(current => current + 1)} />
     </main>
   );
