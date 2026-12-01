@@ -9,18 +9,54 @@ A blood glucose tracker built with React, Express, and PostgreSQL. Users can rec
 
 ## Install and configure
 
-Run `npm install` from the project root. Copy `.env.example` to `server/.env` and adjust `DATABASE_URL` to match your local PostgreSQL credentials. Set `JWT_SECRET` to a long, random secret (for example, generate one with `openssl rand -hex 32`). Never commit the `.env` file.
+Clone the repository, open a terminal in its root directory, and run:
+
+```sh
+npm install
+cp .env.example server/.env
+```
+
+Edit `server/.env` after creating your database below. Set `DATABASE_URL` to your own PostgreSQL credentials and `JWT_SECRET` to a long random value (generate one with `openssl rand -hex 32`). Keep `server/.env` private; it is ignored by Git.
 
 ## Database setup
 
-Create an empty database named `sweety` using your PostgreSQL account, for example:
+Start PostgreSQL. If you already have a PostgreSQL user who can create databases, use that account. For a new local user on Ubuntu, open an administrator session:
 
 ```sh
-createdb sweety
-psql -d sweety -v ON_ERROR_STOP=1 -f server/db/schema.sql
+sudo -u postgres psql
 ```
 
-If your PostgreSQL account needs an explicit host or user, pass the appropriate `-h` and `-U` options to both commands. Alternatively, create the database using your usual PostgreSQL administration tool, then run the schema against it. The schema is intended for a new, empty database and should be applied once. The API connects using `DATABASE_URL`.
+At the `postgres=#` prompt, create a user and database, then set a password interactively:
+
+```sql
+CREATE USER sweety_user;
+\password sweety_user
+CREATE DATABASE sweety OWNER sweety_user;
+\q
+```
+
+Enter a password when prompted. In `server/.env`, use the user, password, host, port and database you created:
+
+```env
+DATABASE_URL=postgresql://sweety_user:YOUR_PASSWORD@localhost:5432/sweety
+```
+
+For passwords containing URL-reserved characters, percent-encode those characters in the connection string. Create the tables from the project root (the command prompts for your database password):
+
+```sh
+psql -h localhost -U sweety_user -d sweety -v ON_ERROR_STOP=1 -f server/db/schema.sql
+```
+
+The schema is for a new, empty database and should be applied once. If your operating system or PostgreSQL setup differs, create the user and database using your usual administration tool and run the same schema against it.
+
+## Demo data
+
+After database setup, run `npm run seed -w server` from the project root. This creates a demo account and sample readings for today and the previous month:
+
+- Email: `demo@dailyglucose.example`
+- Password: `DemoGlucose123!`
+
+These are public demo credentials for local development only. Running the script again leaves an existing account with this email and its readings unchanged; it does not reset the password or restore deleted demo readings. Use an empty development database if you need a fresh demo.
 
 ## Run
 
@@ -38,9 +74,13 @@ The login token is kept in session storage for the current browser tab and is re
 
 ## Notes
 
-- Email addresses are unique regardless of letter case.
+Assumptions and possible improvements:
+
+
+- Email addresses are unique regardless of letter case. Tokens expire after one hour and are stored in the current browser tab.
 - Reading slots are stored as `morning`, `after_breakfast`, `after_lunch`, and `after_dinner`. The UI displays their full labels.
-- The database enforces one reading per user, date, and slot, which also limits a day to four readings. The API rejects future dates.
+- The database enforces one reading per user, date, and slot, which also limits a day to four readings. The API rejects future dates using the server’s local date.
+- With more time, add password reset, accessible browser-level tests, pagination, and more robust timezone handling.
 
 ## Readings API
 
