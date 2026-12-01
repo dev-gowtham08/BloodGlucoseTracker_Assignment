@@ -1,6 +1,6 @@
 # Daily Glucose
 
-A blood glucose tracker built with React, Express, and PostgreSQL. Development is progressing in phases; the report interface and seed data will be added in later phases.
+A blood glucose tracker built with React, Express, and PostgreSQL. Users can record readings and view daily, month-to-date, and previous-month reports.
 
 ## Requirements
 

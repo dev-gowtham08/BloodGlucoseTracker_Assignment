@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { api } from '../api';
 import ReadingForm from './ReadingForm';
 import ReadingList from './ReadingList';
+import Reports from './Reports';
 
 function localToday() {
   const now = new Date();
@@ -16,6 +17,10 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [reports, setReports] = useState(null);
+  const [reportError, setReportError] = useState('');
+  const [reportLoading, setReportLoading] = useState(true);
+  const [reportVersion, setReportVersion] = useState(0);
   const headers = { Authorization: `Bearer ${token}` };
 
   useEffect(() => {
@@ -31,6 +36,22 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
     return () => { active = false; };
   }, [token, onSessionExpired]);
 
+  useEffect(() => {
+    let active = true;
+    setReportLoading(true);
+    setReportError('');
+    setReports(null);
+    api(`/reports?date=${encodeURIComponent(date)}`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(data => { if (active) setReports(data); })
+      .catch(err => {
+        if (!active) return;
+        if (err.status === 401) onSessionExpired();
+        else setReportError(err.message);
+      })
+      .finally(() => { if (active) setReportLoading(false); });
+    return () => { active = false; };
+  }, [date, token, onSessionExpired, reportVersion]);
+
   async function save(data, id) {
     setBusy(true);
     setNotice('');
@@ -40,6 +61,7 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
       setReadings(current => id ? current.map(item => item.id === id ? result.reading : item) : [...current, result.reading]);
       setEditing(null);
       setNotice(id ? 'Reading updated.' : 'Reading added.');
+      setReportVersion(current => current + 1);
     } catch (err) {
       if (err.status === 401) onSessionExpired();
       throw err;
@@ -56,6 +78,7 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
       setReadings(current => current.filter(item => item.id !== reading.id));
       if (editing?.id === reading.id) setEditing(null);
       setNotice('Reading deleted.');
+      setReportVersion(current => current + 1);
     } catch (err) {
       if (err.status === 401) onSessionExpired();
       else setError(err.message);
@@ -70,6 +93,7 @@ export default function Dashboard({ user, token, onLogout, onSessionExpired }) {
       {error && <p className="message error" role="alert">{error}</p>}
       {notice && <p className="message success" role="status">{notice}</p>}
       <div className="dashboard-grid"><ReadingForm date={date} editing={editing} busy={busy || loading} onSave={save} onCancel={() => setEditing(null)} /><ReadingList readings={dailyReadings} loading={loading} busy={busy} onEdit={reading => { setEditing(reading); setNotice(''); }} onDelete={remove} /></div>
+      <Reports reports={reports} loading={reportLoading} error={reportError} onRetry={() => setReportVersion(current => current + 1)} />
     </main>
   );
 }
